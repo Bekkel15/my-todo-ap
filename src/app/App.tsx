@@ -13,9 +13,10 @@ import {
   signOut,
 } from "firebase/auth";
 import { auth } from "../firebase";
+import type { User as FirebaseUser } from "firebase/auth";
 
 export default function App() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [authForm, setAuthForm] = useState({
     email: "",
@@ -32,7 +33,6 @@ export default function App() {
   const [showClearAllModal, setShowClearAllModal] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
 
-  // Функції для авторизації
   const handleAuthChange = (
     field: keyof typeof authForm,
     value: string | boolean,
@@ -152,8 +152,11 @@ export default function App() {
       const savedTasks = localStorage.getItem("tasks");
       if (savedTasks) {
         try {
-          const parsed = JSON.parse(savedTasks);
-          if (Array.isArray(parsed)) {
+          const parsed: string[] = JSON.parse(savedTasks);
+          if (
+            Array.isArray(parsed) &&
+            parsed.every((item) => typeof item === "string")
+          ) {
             setTasks(parsed);
           } else {
             setTasks([]);
