@@ -56,7 +56,9 @@ export default function TaskItem({
           <span>{task}</span>
           <button
             className={css.deleteBtn}
-            onClick={() => setTasks(tasks.filter((_, i) => i !== index))}
+            onClick={() =>
+              setTasks([...tasks.filter((_, i) => i !== index)] as string[])
+            }
           >
             ×
           </button>

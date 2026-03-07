@@ -86,25 +86,28 @@ export default function App() {
       setError("");
 
       setTimeout(() => setSuccess(""), 2000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       let errorMessage = "Щось пішло не так";
 
-      switch (err.code) {
-        case "auth/email-already-in-use":
-          errorMessage = "Цей email вже зареєстрований";
-          break;
-        case "auth/invalid-email":
-          errorMessage = "Невірний формат email";
-          break;
-        case "auth/weak-password":
-          errorMessage = "Пароль повинен бути мінімум 6 символів";
-          break;
-        case "auth/user-not-found":
-        case "auth/wrong-password":
-          errorMessage = "Невірний email або пароль";
-          break;
-        default:
-          errorMessage = err.message;
+      if (err instanceof Error) {
+        errorMessage = err.message;
+      } else if (typeof err === "object" && err !== null && "code" in err) {
+        const e = err as { code: string };
+        switch (e.code) {
+          case "auth/email-already-in-use":
+            errorMessage = "Цей email вже зареєстрований";
+            break;
+          case "auth/invalid-email":
+            errorMessage = "Невірний формат email";
+            break;
+          case "auth/weak-password":
+            errorMessage = "Пароль повинен бути мінімум 6 символів";
+            break;
+          case "auth/user-not-found":
+          case "auth/wrong-password":
+            errorMessage = "Невірний email або пароль";
+            break;
+        }
       }
 
       setError(errorMessage);
@@ -148,24 +151,25 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (user) {
-      const savedTasks = localStorage.getItem("tasks");
-      if (savedTasks) {
-        try {
-          const parsed: string[] = JSON.parse(savedTasks);
-          if (
-            Array.isArray(parsed) &&
-            parsed.every((item) => typeof item === "string")
-          ) {
-            setTasks(parsed);
-          } else {
-            setTasks([]);
-          }
-        } catch (e) {
-          console.error("Помилка парсингу завдань:", e);
-          setTasks([]);
-        }
+    if (!user) return;
+
+    const savedTasks = localStorage.getItem("tasks");
+    if (!savedTasks) return;
+
+    try {
+      const parsed: unknown = JSON.parse(savedTasks);
+
+      const isStringArray = (arr: unknown): arr is string[] =>
+        Array.isArray(arr) && arr.every((item) => typeof item === "string");
+
+      if (isStringArray(parsed)) {
+        setTasks(parsed);
+      } else {
+        setTasks([]);
       }
+    } catch (e) {
+      console.error("Помилка парсингу завдань:", e);
+      setTasks([]);
     }
   }, [user]);
 
