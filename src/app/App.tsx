@@ -1,3 +1,4 @@
+// src/app/App.tsx
 import { useEffect, useState } from "react";
 import css from "./App.module.css";
 import Header from "../components/Header/Header";
@@ -13,12 +14,13 @@ import {
   signOut,
 } from "firebase/auth";
 import { auth } from "../firebase";
+import type { AuthFormData } from "../types/types";
 import type { User as FirebaseUser } from "firebase/auth";
 
 export default function App() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const [authForm, setAuthForm] = useState({
+  const [authForm, setAuthForm] = useState<AuthFormData>({
     email: "",
     password: "",
     confirmPassword: "",
@@ -33,10 +35,7 @@ export default function App() {
   const [showClearAllModal, setShowClearAllModal] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
 
-  const handleAuthChange = (
-    field: keyof typeof authForm,
-    value: string | boolean,
-  ) => {
+  const handleAuthChange = (field: keyof AuthFormData, value: string) => {
     setAuthForm((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -46,7 +45,6 @@ export default function App() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     setError("");
     setSuccess("");
 
@@ -63,12 +61,10 @@ export default function App() {
           setError("Підтвердіть пароль!");
           return;
         }
-
         if (password !== confirmPassword) {
           setError("Паролі не співпадають!");
           return;
         }
-
         await createUserWithEmailAndPassword(auth, email, password);
         setSuccess("Реєстрація успішна!");
       } else {
@@ -82,35 +78,30 @@ export default function App() {
         confirmPassword: "",
         isRegister: false,
       });
-
-      setError("");
-
       setTimeout(() => setSuccess(""), 2000);
     } catch (err: unknown) {
-      let errorMessage = "Щось пішло не так";
-
       if (err instanceof Error) {
-        errorMessage = err.message;
+        setError(err.message);
       } else if (typeof err === "object" && err !== null && "code" in err) {
         const e = err as { code: string };
         switch (e.code) {
           case "auth/email-already-in-use":
-            errorMessage = "Цей email вже зареєстрований";
+            setError("Цей email вже зареєстрований");
             break;
           case "auth/invalid-email":
-            errorMessage = "Невірний формат email";
+            setError("Невірний формат email");
             break;
           case "auth/weak-password":
-            errorMessage = "Пароль повинен бути мінімум 6 символів";
+            setError("Пароль повинен бути мінімум 6 символів");
             break;
           case "auth/user-not-found":
           case "auth/wrong-password":
-            errorMessage = "Невірний email або пароль";
+            setError("Невірний email або пароль");
             break;
+          default:
+            setError("Щось пішло не так");
         }
       }
-
-      setError(errorMessage);
     }
   };
 
@@ -119,12 +110,10 @@ export default function App() {
       setError("Введіть завдання!");
       return;
     }
-
     setError("");
     setIsAdding(true);
-
     setTimeout(() => {
-      setTasks([...tasks, newTask]);
+      setTasks((prev) => [...prev, newTask]);
       setNewTask("");
       setIsAdding(false);
     }, 300);
@@ -137,9 +126,9 @@ export default function App() {
 
   const saveEdit = () => {
     if (editingIndex !== null && editingText.trim()) {
-      const updatedTasks = [...tasks];
-      updatedTasks[editingIndex] = editingText.trim();
-      setTasks(updatedTasks);
+      setTasks((prev) =>
+        prev.map((t, i) => (i === editingIndex ? editingText.trim() : t)),
+      );
     }
     setEditingIndex(null);
     setEditingText("");
@@ -151,51 +140,44 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (!user) return;
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
 
+  useEffect(() => {
+    if (!user) return;
     const savedTasks = localStorage.getItem("tasks");
     if (!savedTasks) return;
 
     try {
       const parsed: unknown = JSON.parse(savedTasks);
-
-      const isStringArray = (arr: unknown): arr is string[] =>
-        Array.isArray(arr) && arr.every((item) => typeof item === "string");
-
-      if (isStringArray(parsed)) {
-        setTasks(parsed);
+      if (Array.isArray(parsed)) {
+        const stringTasks = parsed.filter(
+          (item): item is string => typeof item === "string",
+        );
+        setTimeout(() => setTasks(stringTasks), 0); // <-- відкладено
       } else {
-        setTasks([]);
+        setTimeout(() => setTasks([]), 0);
       }
-    } catch (e) {
-      console.error("Помилка парсингу завдань:", e);
-      setTasks([]);
+    } catch {
+      setTimeout(() => setTasks([]), 0);
     }
   }, [user]);
 
   useEffect(() => {
-    if (user) {
-      localStorage.setItem("tasks", JSON.stringify(tasks));
-    }
+    if (user) localStorage.setItem("tasks", JSON.stringify(tasks));
   }, [tasks, user]);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
 
   return (
     <div className={css.container}>
       <Header />
-
       <main className={css.main}>
         {loading ? (
           <div className={css.loader}>Завантаження...</div>
-        ) : user === null ? (
+        ) : !user ? (
           <AuthForm
             formData={authForm}
             onChange={handleAuthChange}
@@ -207,7 +189,6 @@ export default function App() {
         ) : (
           <div className={css.loggedIn}>
             <h2>Твої завдання</h2>
-
             <TaskForm
               newTask={newTask}
               setNewTask={setNewTask}
@@ -215,7 +196,6 @@ export default function App() {
               isAdding={isAdding}
               error={error}
             />
-
             {tasks.length === 0 ? (
               <NoTasks />
             ) : (
@@ -230,20 +210,18 @@ export default function App() {
                 cancelEdit={cancelEdit}
               />
             )}
-
             {tasks.length > 0 && (
               <ClearAllButton
                 onClick={() => setShowClearAllModal(true)}
                 className={css.clearAllBtn}
               />
             )}
-
             <button
               className={`${css.btn} ${css.btnLogout}`}
               onClick={async () => {
                 await signOut(auth);
-                setSuccess("");
                 setError("");
+                setSuccess("");
               }}
             >
               Вийти

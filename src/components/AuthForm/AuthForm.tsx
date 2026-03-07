@@ -1,13 +1,9 @@
 import css from "./AuthForm.module.css";
+import type { AuthFormData } from "../../types/types";
 
 type AuthFormProps = {
-  formData: {
-    email: string;
-    password: string;
-    confirmPassword: string;
-    isRegister: boolean;
-  };
-  onChange: (field: keyof AuthFormProps["formData"], value: string) => void;
+  formData: AuthFormData;
+  onChange: (field: keyof AuthFormData, value: string) => void;
   onToggleRegister: () => void;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
   error: string;
@@ -46,32 +42,29 @@ export default function AuthForm({
 
       <form onSubmit={onSubmit} className={css.form}>
         <input
-          name="email"
           type="email"
           value={email}
           onChange={(e) => onChange("email", e.target.value)}
           placeholder="Email"
-          required
           className={css.input}
+          required
         />
         <input
-          name="password"
           type="password"
           value={password}
           onChange={(e) => onChange("password", e.target.value)}
           placeholder="Пароль"
-          required
           className={css.input}
+          required
         />
         {isRegister && (
           <input
-            name="confirmPassword"
             type="password"
             value={confirmPassword}
             onChange={(e) => onChange("confirmPassword", e.target.value)}
             placeholder="Підтвердіть пароль"
-            required
             className={css.input}
+            required
           />
         )}
         {error && <p className={css.error}>{error}</p>}

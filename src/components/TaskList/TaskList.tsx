@@ -1,5 +1,5 @@
-import css from "./TaskList.module.css";
 import TaskItem from "../TaskItem/TaskItem";
+import css from "./TaskList.module.css";
 
 type TaskListProps = {
   tasks: string[];

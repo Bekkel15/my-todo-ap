@@ -27,7 +27,6 @@ export default function TaskItem({
 }: TaskItemProps) {
   return (
     <li
-      key={index}
       className={css.taskItem}
       onDoubleClick={() => startEditing(index, task)}
     >
@@ -56,9 +55,7 @@ export default function TaskItem({
           <span>{task}</span>
           <button
             className={css.deleteBtn}
-            onClick={() =>
-              setTasks([...tasks.filter((_, i) => i !== index)] as string[])
-            }
+            onClick={() => setTasks(tasks.filter((_, i) => i !== index))}
           >
             ×
           </button>

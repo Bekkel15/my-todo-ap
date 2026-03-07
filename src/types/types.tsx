@@ -1,6 +1,12 @@
 export type User = {
-  id: string;
-  name: string;
-  email?: string;
-  // додай сюди всі поля, які є у твоєму currentUser
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+};
+
+export type AuthFormData = {
+  email: string;
+  password: string;
+  confirmPassword: string;
+  isRegister: boolean;
 };

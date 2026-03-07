@@ -16,7 +16,7 @@ export default function TaskForm({
   error,
 }: TaskFormProps) {
   return (
-    <>
+    <div className={css.taskFormContainer}>
       <div className={css.taskForm}>
         <input
           type="text"
@@ -30,8 +30,7 @@ export default function TaskForm({
           {isAdding ? "Додається..." : "Додати"}
         </button>
       </div>
-
       {error && <p className={css.error}>{error}</p>}
-    </>
+    </div>
   );
 }
