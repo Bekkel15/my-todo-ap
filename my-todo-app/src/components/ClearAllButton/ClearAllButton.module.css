@@ -1,0 +1,24 @@
+.clearAllBtn {
+  background-color: #0d6efd;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin: 16px auto 0;
+  display: block;
+  margin-bottom: 24px;
+}
+
+.clearAllBtn:hover {
+  background-color: red;
+}
+
+.logoutBtn,
+.logoutBtn:focus,
+.logoutBtn:active,
+.logoutBtn:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}

@@ -1,0 +1,13 @@
+.noTasksContainer {
+  text-align: center;
+  margin: 60px 0; /* більше відступів зверху/знизу для краси */
+  color: #6c757d;
+  font-size: 1.2rem; /* трохи більший текст */
+}
+
+.noTasksIcon {
+  font-size: 72px; /* робимо емодзі великим (було 48px, тепер 72px — помітно більше) */
+  display: block;
+  margin-bottom: 20px;
+  line-height: 1; /* щоб не було зайвого відступу */
+}

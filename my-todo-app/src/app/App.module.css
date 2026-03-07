@@ -1,0 +1,130 @@
+.container {
+  min-height: 100vh;
+  background-color: #f0f2f5;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+.main {
+  flex: 1;
+  max-width: 800px;
+  margin: 24px auto 0;
+  background-color: white;
+  padding: 32px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.loggedIn {
+  text-align: center;
+}
+
+.loggedIn h2 {
+  color: #198754;
+}
+
+.btnLogout {
+  background-color: #dc3545; /* червоний */
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    transform 0.1s;
+  outline: none !important; /* прибираємо чорне обведення */
+  box-shadow: none !important; /* без тіні при фокусі */
+}
+
+.btnLogout:hover {
+  background-color: #c82333;
+  transform: translateY(-1px);
+}
+
+.btnLogout:focus,
+.btnLogout:active,
+.btnLogout:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal {
+  background-color: #ffffff;
+  padding: 24px 32px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  max-width: 420px;
+  width: 90%;
+  text-align: center;
+  color: #333;
+}
+
+.modal h3 {
+  margin: 0 0 16px;
+  font-size: 1.4rem;
+  color: #2c3e50;
+}
+
+.modal p {
+  margin: 0 0 24px;
+  color: #7f8c8d;
+  font-size: 1rem;
+}
+
+.modalButtons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 24px;
+}
+.cancelBtn {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.cancelBtn:hover {
+  background-color: #c82333;
+}
+
+/* Кнопка "Очистити все" — зелений */
+.deleteConfirmBtn {
+  background-color: #198754;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.deleteConfirmBtn:hover {
+  background-color: #157347;
+}

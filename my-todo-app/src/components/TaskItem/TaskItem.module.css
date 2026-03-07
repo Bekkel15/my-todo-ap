@@ -1,0 +1,68 @@
+.taskItem {
+  padding: 12px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  border: 1px solid #dee2e6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.editForm {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  align-items: center;
+}
+
+.editForm input {
+  flex: 1;
+}
+
+.saveBtn {
+  background-color: #198754;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.saveBtn:hover {
+  background-color: #157347;
+}
+
+.cancelBtn {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.cancelBtn:hover {
+  background-color: #5a6268;
+}
+
+.deleteBtn {
+  background: none;
+  border: none;
+  color: #dc3545;
+  font-size: 28px;
+  cursor: pointer;
+  padding: 0 12px;
+  line-height: 1;
+  transition:
+    color 0.2s,
+    transform 0.2s;
+}
+
+.deleteBtn:hover {
+  color: #c0392b;
+  transform: scale(1.3);
+}
